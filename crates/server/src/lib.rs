@@ -283,7 +283,20 @@ fn static_fallback(page: &Page, uri: &Uri) -> Response {
             return response;
         }
     }
-    (StatusCode::NOT_FOUND, "not found").into_response()
+    (
+        StatusCode::NOT_FOUND,
+        [(header::CACHE_CONTROL, "no-cache")],
+        "not found",
+    )
+        .into_response()
+}
+
+fn cache_control(path: &str) -> &'static str {
+    match path {
+        "index.html" | "manifest.webmanifest" => "no-cache",
+        _ if path.starts_with("assets/") => "public, max-age=31536000, immutable",
+        _ => "public, max-age=3600",
+    }
 }
 
 fn embedded(page: &Page, path: &str) -> Option<Response> {
@@ -301,6 +314,7 @@ fn embedded(page: &Page, path: &str) -> Option<Response> {
         (
             [
                 (header::CONTENT_TYPE, content_type(path)),
+                (header::CACHE_CONTROL, cache_control(path).to_string()),
                 (header::X_CONTENT_TYPE_OPTIONS, "nosniff".to_string()),
                 (header::REFERRER_POLICY, "no-referrer".to_string()),
                 (header::X_FRAME_OPTIONS, "DENY".to_string()),
@@ -368,9 +382,9 @@ mod tests {
     use axum::http::{header, HeaderMap, HeaderValue};
 
     use super::{
-        bearer_token, bind_port, content_security_policy, content_type, escape_attribute,
-        format_version, has_extension, inject_into_head, script_element, CustomScript, LICENSE,
-        SOURCE_URL,
+        bearer_token, bind_port, cache_control, content_security_policy, content_type,
+        escape_attribute, format_version, has_extension, inject_into_head, script_element,
+        CustomScript, LICENSE, SOURCE_URL,
     };
 
     fn script(src: &str) -> CustomScript {
@@ -462,6 +476,7 @@ mod tests {
         assert_eq!(content_type("index.html"), "text/html; charset=utf-8");
         assert_eq!(content_type("assets/app.css"), "text/css; charset=utf-8");
         assert_eq!(content_type("icon.svg"), "image/svg+xml");
+        assert_eq!(content_type("icon-192.png"), "image/png");
         assert_eq!(
             content_type("assets/trafficlights_wasm_bg.wasm"),
             "application/wasm"
@@ -471,6 +486,21 @@ mod tests {
             "application/manifest+json"
         );
         assert!(content_type("assets/app.js").starts_with("text/javascript"));
+    }
+
+    #[test]
+    fn web_assets_get_appropriate_cache_control() {
+        assert_eq!(cache_control("index.html"), "no-cache");
+        assert_eq!(cache_control("manifest.webmanifest"), "no-cache");
+        assert_eq!(
+            cache_control("assets/index-abc123.js"),
+            "public, max-age=31536000, immutable"
+        );
+        assert_eq!(cache_control("icon-192.png"), "public, max-age=3600");
+        assert_eq!(
+            cache_control("apple-touch-icon.png"),
+            "public, max-age=3600"
+        );
     }
 
     #[test]
