@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { Link } from "react-router";
 import { Footer } from "@/components/Footer";
+import { InstallBanner } from "@/components/InstallGuide";
 import { SessionCard } from "@/components/SessionCard";
 import { ReconnectingSocket, type SocketStatus, websocketUrl } from "@/lib/socket";
 import { parseLobbyServerMsg } from "@/protocol/parse";
@@ -101,6 +102,7 @@ export function HomeView({ state, status, ownSessionIds }: Readonly<HomeViewProp
           </div>
         )}
       </section>
+      <InstallBanner />
       <Footer serverInfo={state.serverInfo} />
     </main>
   );

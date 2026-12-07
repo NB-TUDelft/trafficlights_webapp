@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { InstallFooterButton } from "@/components/InstallGuide";
 import type { ServerBuildInfo } from "@/protocol/types";
 
 export const SOURCE_URL = "https://github.com/NB-TUDelft/trafficlights_webapp";
@@ -28,6 +29,7 @@ export function Footer({ serverInfo }: { serverInfo?: ServerBuildInfo | null }) 
         Classroom Traffic Lights {version}
         {commit === null ? "" : ` (${commit})`} · {LICENSE_ID} ·{" "}
         <a href={sourceUrl}>Corresponding Source</a>
+        <InstallFooterButton />
       </span>
       <span>
         Hardware concept courtesy of RolfHut/ClassroomIndicatorLights, the original classroom

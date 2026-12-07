@@ -3,7 +3,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { AppRoutes } from "./App";
+import { initPwaInstallListener } from "./lib/pwaInstall";
 import "./index.css";
+
+initPwaInstallListener();
 
 const rootElement = document.querySelector("#root");
 if (rootElement) {
